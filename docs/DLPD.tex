@@ -1,0 +1,177 @@
+\documentclass[pdftex,10pt,a4paper,oneside]{article}
+\usepackage{enumerate}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\begin{document}
+
+\begin{figure}
+
+    \centering
+    
+    \includegraphics [width = 0.4 \textwidth]{BNU.jpg}
+    
+    \caption{BNU}
+    
+\end{figure}
+
+\begin{center}
+
+	\textbf{\begin{LARGE}
+	Deep Learning Project
+	\end{LARGE}}
+		
+\end{center}
+
+\begin{center}
+
+\textit{\Large Author:}
+	
+	\textbf{\large Toni Ihab 22030046 \\ Mahmoud Yasser 22030171\\ Micheal Amgad 22030144}
+		
+\end{center}
+
+\begin{center}
+	
+{\large Organization}\\
+\textbf{\large Benha National University}\\
+		
+\end{center}
+
+\begin{center}
+	
+{\large Supervisor}\\
+\textbf{\large Dr. Amr Nagy}\\
+		
+\end{center}
+
+\begin{center}
+
+\texttt{\small 2025}
+
+\end{center}
+
+\newpage
+
+\section{Project Name:}
+
+Medical X-Ray Captioning System (Scratch vs. Pretrained)
+
+\section{Abstract:}
+
+The field of medical imaging has grown exponentially, creating a massive workload for radiologists who must interpret thousands of images daily. Medical Image Captioning is a specialized application of Deep Learning that aims to automatically generate textual diagnostic reports from medical images (specifically Chest X-Rays).
+
+\section{Problem Domain:}
+
+Unlike standard image captioning (e.g., describing a dog in a park), medical captioning faces unique challenges:
+
+\begin{itemize}
+    \item \textbf{Data Imbalance:} The vast majority of medical datasets, including the IU X-Ray Dataset used in this project, are ``Normal'' (healthy). This causes models to become ``safe guessers,'' predicting ``No acute abnormality'' for every image to minimize loss.
+    
+    \item \textbf{Fine-Grained Details:} Pathologies like ``effusion'' or ``pneumothorax'' appear as subtle texture changes in grayscale, unlike distinct objects in RGB images.
+    
+    \item \textbf{Visual-Linguistic Gap:} The model must bridge the gap between visual pixel data and complex medical terminology.
+\end{itemize}
+
+\subsection{Project Goal}
+Our objective was to build and compare two distinct architectures---a Custom CNN (from Scratch) and a Transfer Learning (ResNet50V2) model---to determine which approach is more efficient for generating accurate medical reports under limited computational constraints.
+
+\section{Methodology}
+
+\subsection{Dataset and Preprocessing}
+We utilized the IU X-Ray Dataset containing chest X-rays and their associated radiology reports.
+
+\begin{itemize}
+    \item \textbf{Data Balancing:} To combat the class imbalance, we implemented an oversampling strategy, duplicating ``Abnormal'' cases in the training set to force the model to learn pathological features.
+    
+    \item \textbf{Augmentation:} We applied random rotations, flips, and contrast adjustments to the training images to prevent overfitting.
+    
+    \item \textbf{Text Processing:} Reports were tokenized, cleansed of special characters, and padded to a maximum sequence length of 60 words.
+\end{itemize}
+
+\subsection{Architecture Comparisons}
+We implemented an Encoder-Decoder framework with Bahdanau (Additive) Attention for both approaches:
+
+\begin{itemize}
+    \item \textbf{Model A: Custom CNN (From Scratch)}
+    \begin{itemize}
+        \item \textbf{Encoder:} A lightweight, 4-block Convolutional Neural Network designed specifically for $299 \times 299$ grayscale inputs.
+        \item \textbf{Logic:} By training from scratch, the model learns features specific to X-rays (edges, bone densities) rather than trying to adapt features learned from unrelated objects (cats/cars).
+        \item \textbf{Performance:} Proved to be more computationally efficient and converged faster to meaningful sentences.
+    \end{itemize}
+    
+    \item \textbf{Model B: Pretrained ResNet50V2}
+    \begin{itemize}
+        \item \textbf{Encoder:} A heavy, industry-standard ResNet50V2 backbone pretrained on ImageNet ($224 \times 224$ inputs).
+        \item \textbf{Logic:} Attempted to leverage Transfer Learning to extract high-level features.
+        \item \textbf{Performance:} Surprisingly performed worse than the scratch model. The massive number of parameters required significantly more epochs and compute time to ``unlearn'' ImageNet features and adapt to medical data. Due to these constraints, it often collapsed into a local minimum, repeating generic phrases.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Evaluation Metric}
+We utilized BLEU Scores (1--4) to evaluate the n-gram overlap between generated reports and ground truth. While quantitative scores were calculated, qualitative analysis (visual inspection) proved more critical in identifying the ``safe guessing'' behavior.
+
+\section{Visualization \& Analysis}
+
+\subsection{Evaluation Results (Notebook Visualization)}
+During the evaluation phase (using Teacher Forcing and Beam Search in the notebook), the Scratch Model demonstrated a clear ability to identify abnormalities, whereas the Pretrained model struggled.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{scratchresults.png}
+    \caption{Custom Scratch Model Results}
+    \label{fig:scratch_results}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Observation:} The green text indicates the model correctly identifying ``no acute cardiopulmonary abnormality.''
+    \item \textbf{Analysis:} The lightweight architecture allowed the gradients to update effectively, letting the model learn the specific distribution of the X-ray dataset.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{pretrainedresults.png}
+    \caption{Pretrained Model Results}
+    \label{fig:pretrained_results}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Observation:} The model predictions (Red text) show low similarity scores.
+    \item \textbf{Analysis:} The ResNet backbone, trained on colorful ImageNet objects, required extensive fine-tuning to adapt to medical grayscale. Given the limited training epochs, it failed to adapt fully, resulting in poor generalization.
+\end{itemize}
+
+\subsection{GUI Application \& Deployment}
+We deployed the model using a Tkinter GUI as required.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{pretrainedgui.png}
+    \caption{GUI Interface (Pretrained Model)}
+    \label{fig:pretrained_gui}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input:} Lateral Chest X-Ray.
+    \item \textbf{Output:} ``no acute cardiopulmonary abnormality''
+    \item \textbf{Issue:} The GUI implementation uses Greedy Search (picking the highest probability word at every step). Because the model is not fully converged, the highest probability path is almost always the most common sentence in the dataset (the ``safe guess'').
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{scratchgui.png}
+    \caption{GUI Interface (Scratch Model)}
+    \label{fig:scratch_gui}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Output:} Identical ``safe'' output.
+    \item \textbf{Findings:} While the Scratch model showed diverse outputs in the evaluation notebook (Figure \ref{fig:scratch_results}), the strict Greedy Search in the GUI forces it into repetitive behaviors. This highlights the need for Beam Search implementation in the deployment phase to allow for more varied and accurate caption generation.
+\end{itemize}
+
+\section{Conclusion:}
+
+This project highlighted a counter-intuitive result: Simpler is sometimes better. The Custom CNN trained from scratch outperformed the massive Pretrained ResNet50V2. The heavy pretrained model requires significantly more data, time, and computational resources to fine-tune than were available. Future work would involve implementing Beam Search in the GUI to match the notebook's performance and increasing the training duration for the Pretrained model.
+
+\end{document}

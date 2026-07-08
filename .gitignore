@@ -1,0 +1,60 @@
+# =========================
+# Deep Learning / Large Files
+# =========================
+# GitHub has a strict 100MB file limit. Model weights and tokenizers 
+# should be ignored here (you will upload these directly to Hugging Face Spaces instead).
+*.h5
+*.hdf5
+*.pickle
+*.pkl
+*.weights
+
+# Optionally ignore the entire checkpoints folder if you don't want the empty directories tracked
+# checkpoints-models/
+
+# =========================
+# Python Artifacts
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+build/
+dist/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# =========================
+# Jupyter Notebooks
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# LaTeX Build Artifacts
+# =========================
+# Keeps your .tex and .pdf files, but ignores the junk generated during compilation
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.out
+*.bbl
+*.blg
+
+# =========================
+# OS Generated Files
+# =========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
