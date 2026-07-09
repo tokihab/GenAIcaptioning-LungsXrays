@@ -161,10 +161,29 @@ python app_gui.py
 python app.py
 ```
 
-### Deploying to Hugging Face
-1. Create a new Space at Hugging Face Spaces with the SDK set to **Gradio**.
-2. Push or upload the contents of the `huggingface-space/` layout above (weights, `app.py`, model definitions, `requirements.txt`).
-3. The Space will automatically build the container and launch the app.
+## 🚀 Live Web Application
+
+A live, interactive demo of this Medical X-Ray Captioning System is hosted on Hugging Face Spaces. The deployment includes a custom dynamic router that utilizes ZeroGPU when available and gracefully falls back to CPU processing when daily quotas are exceeded.
+
+🔗 **[Try the Application on Hugging Face Spaces](https://huggingface.co/spaces/T0KII/Gen-AI-Captioning-Lungs-Xrays)** 
+
+---
+
+### ⚠️ Known Issue: Mode Collapse ("The Safe Guess" Problem)
+
+If you test the live application, you may notice that the model frequently outputs the exact same caption—typically **"no acute cardiopulmonary abnormality"**—regardless of the visual anomalies present in the uploaded X-ray. This occurs across both the scratch and pretrained backbones, even when adjusting the Beam Search Width.
+
+**The Diagnosis:**
+This behavior is a classic example of **Mode Collapse** caused by severe dataset imbalance. In standard medical datasets (like MIMIC-CXR or Indiana University), the vast majority of X-rays represent healthy patients. During the initial training runs, the model learned that blindly guessing the majority class ("normal") yielded a high accuracy score and minimized the loss function. It is currently acting as a statistical "safe guesser" rather than actively mapping visual anomalies to text.
+
+### 🛠️ Proposed Solution & Next Steps
+
+The Gradio deployment infrastructure and inference scripts are fully operational. To resolve the underlying model weights and fix the predictive behavior, the next iteration of the training pipeline will implement the following strategies:
+
+*   **Dataset Balancing:** We will artificially balance the training data generators to ensure a closer to 50/50 split between normal and abnormal X-rays, forcing the model to rely on visual features rather than statistical probability.
+*   **Custom Weighted Loss:** Standard categorical cross-entropy treats all words equally. We will implement a weighted loss function that heavily penalizes the model for missing rare but critical medical tokens (e.g., "consolidation," "effusion," "opacity").
+*   **Targeted Fine-Tuning:** For the pretrained variant, we will unfreeze the top convolutional blocks of the `ResNet50v2` backbone earlier in the training cycle so the filters can better adapt to the specific textures of bone and lung tissue.
+*   **Improved Evaluation Metrics:** Model checkpointing will shift away from monitoring overall "Accuracy" to tracking **BLEU** and **ROUGE** scores exclusively on a validation set of abnormal X-rays.
 
 ---
 
